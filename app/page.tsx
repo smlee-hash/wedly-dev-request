@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import UpdatePopup from "./components/UpdatePopup";
 import { isAllowedUploadFile, UPLOAD_ACCEPT_ATTR, UPLOAD_HINT_TEXT } from "@/lib/upload-allow";
+import { listenForRequester } from "@/lib/parent-requester";
 
 type DevRequest = {
   id: string;
@@ -57,6 +58,11 @@ function DevRequestContent() {
   const paramRequester = searchParams.get("requester") || "";
   const paramPage = searchParams.get("page") || "";
   const paramSourceUrl = searchParams.get("sourceUrl") || "";
+
+  // ERP 는 틀을 이름 없이 먼저 열고 계정 확인 뒤 이름을 메시지로 넘긴다. 받으면 주소의 이름보다 앞선다.
+  const [sentRequester, setSentRequester] = useState<string | null>(null);
+  useEffect(() => listenForRequester(window, paramSourceUrl, setSentRequester), [paramSourceUrl]);
+  const requester = sentRequester ?? paramRequester;
 
   const [requests, setRequests] = useState<DevRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -203,7 +209,7 @@ function DevRequestContent() {
           page: paramPage || "",
           imageIds: uploadedFiles.filter((f) => f.mimeType.startsWith("image/")).map((f) => f.id),
           fileIds: uploadedFiles.filter((f) => !f.mimeType.startsWith("image/")).map((f) => ({ id: f.id, name: f.name })),
-          requester: paramRequester || "",
+          requester,
           sourceUrl: paramSourceUrl || "",
         }),
       });
@@ -308,7 +314,7 @@ function DevRequestContent() {
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-bg-green text-wedly-green">{appLabel}</span>
                     {paramPage && <span className="text-[11px] text-wedly-muted">{paramPage}</span>}
-                    {paramRequester && <span className="text-[11px] text-wedly-muted ml-auto">요청자: {paramRequester}</span>}
+                    {requester && <span className="text-[11px] text-wedly-muted ml-auto">요청자: {requester}</span>}
                   </div>
                   <div>
                     <label className="text-[12px] font-medium text-wedly-t2 mb-1 block">요청 내용</label>

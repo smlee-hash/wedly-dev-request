@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "tool": "eslint",
+  "note": "지금 있는 린트 오류를 파일·규칙별 개수로 동결한 기준선입니다. 개수가 늘면 빌드가 멈춥니다. 줄이는 길: node scripts/wedly-lint-baseline.mjs --update",
+  "counts": {}
+}
