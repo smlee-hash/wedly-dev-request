@@ -1,4 +1,8 @@
 {
   "root": true,
-  "extends": "next/core-web-vitals"
+  "extends": ["next/core-web-vitals", "plugin:@wedly/legacy-recommended"],
+  "overrides": [
+    { "files": ["*.test.mjs", "*.test.js"], "rules": { "@wedly/no-weak-assertion": "error" } },
+    { "files": ["scripts/**", "prisma/**"], "rules": { "no-console": "off" } }
+  ]
 }

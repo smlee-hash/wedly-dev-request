@@ -12,9 +12,9 @@ interface AppUpdate {
 }
 
 const CATEGORY_LABELS: Record<string, { label: string; emoji: string; color: string; bg: string }> = {
-  feature: { label: "새 기능", emoji: "✨", color: "text-wedly-accent", bg: "bg-bg-blue" },
-  fix: { label: "오류 수정", emoji: "🔧", color: "text-wedly-green", bg: "bg-bg-green" },
-  improve: { label: "개선", emoji: "💡", color: "text-[#7048E8]", bg: "bg-bg-purple" },
+  feature: { label: "새 기능", emoji: "✨", color: "text-wedly-accent-ink", bg: "bg-bg-blue" },
+  fix: { label: "오류 수정", emoji: "🔧", color: "text-wedly-green-ink", bg: "bg-bg-green" },
+  improve: { label: "개선", emoji: "💡", color: "text-wedly-purple-ink", bg: "bg-bg-purple" },
 };
 
 const DISMISSED_KEY = "wedly-dev-request-update-dismissed";

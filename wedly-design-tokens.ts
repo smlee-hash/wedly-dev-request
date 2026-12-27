@@ -1,0 +1,63 @@
+// WEDLY 색 이름 38종 — 값의 정본은 wedly-design-system 스킬의 tokens.json 이다. 이 파일만 따로 고치지 않는다.
+export const WEDLY_COLORS = {
+  "wedly-navy": "#0A2244",
+  "wedly-accent": "#006AFF",
+  "wedly-red": "#E03131",
+  "wedly-green": "#2B8A3E",
+  "wedly-orange": "#E8590C",
+  "wedly-gold": "#F59F00",
+  "wedly-purple": "#7048E8",
+  "wedly-teal": "#0CA678",
+  "wedly-pink": "#D6336C",
+  "wedly-accent-ink": "#005DDF",
+  "wedly-accent-hover": "#0055CC",
+  "wedly-accent-active": "#004AB5",
+  "wedly-green-ink": "#247434",
+  "wedly-red-ink": "#C02A2A",
+  "wedly-red-hover": "#C92A2A",
+  "wedly-red-active": "#B02525",
+  "wedly-gold-ink": "#8C5B00",
+  "wedly-purple-ink": "#6843D8",
+  "wedly-teal-ink": "#087353",
+  "wedly-pink-ink": "#B22A5A",
+  "wedly-t1": "#000000",
+  "wedly-t2": "#5D5F6D",
+  "wedly-t3": "#5D5F6D",
+  "wedly-muted": "#70767D",
+  "wedly-bg-blue": "#D3E5FE",
+  "wedly-bg-green": "#A8F5BA",
+  "wedly-bg-red": "#FFDBDB",
+  "wedly-bg-yellow": "#F6E48C",
+  "wedly-bg-purple": "#E6D6FF",
+  "wedly-bg-teal": "#7EF7EF",
+  "wedly-bg-pink": "#FFCFE9",
+  "wedly-bg-gray": "#E6EFFC",
+  "wedly-bg-sidebar": "#CFE1F7",
+  "wedly-bg-page": "#F0F6FF",
+  "wedly-bd": "#C9DDF6",
+  "wedly-bd-blue": "#74B0FF",
+  "wedly-bd-green": "#8CE99A",
+  "wedly-bd-red": "#FFA8A8",
+} as const;
+
+// 이 앱이 예전부터 쓰던 짧은 바탕색 이름. 값은 정본 이름에서 가져와 둘이 어긋나지 않게 한다.
+export const LEGACY_BACKGROUND_COLORS = {
+  "bg-blue": WEDLY_COLORS["wedly-bg-blue"],
+  "bg-green": WEDLY_COLORS["wedly-bg-green"],
+  "bg-red": WEDLY_COLORS["wedly-bg-red"],
+  "bg-yellow": WEDLY_COLORS["wedly-bg-yellow"],
+  "bg-purple": WEDLY_COLORS["wedly-bg-purple"],
+  "bg-gray": WEDLY_COLORS["wedly-bg-gray"],
+} as const;
+
+// 숫자·영문은 Inter, 한글은 Pretendard Variable. 둘 다 앱이 직접 내려 준다(외부 글꼴 주소 금지).
+export const WEDLY_FONT_SANS = [
+  "var(--font-inter)",
+  '"Pretendard Variable"',
+  "Pretendard",
+  "-apple-system",
+  "BlinkMacSystemFont",
+  '"Apple SD Gothic Neo"',
+  '"Malgun Gothic"',
+  "sans-serif",
+];
