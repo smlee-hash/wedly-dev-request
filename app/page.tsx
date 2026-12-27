@@ -22,25 +22,25 @@ type DevRequest = {
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  "\uCD5C\uC6B0\uC120": "bg-bg-purple text-wedly-purple",
-  "\uB192\uC74C": "bg-bg-red text-wedly-red",
-  "\uBCF4\uD1B5": "bg-bg-yellow text-wedly-gold",
-  "\uB0AE\uC74C": "bg-bg-green text-wedly-green",
+  "\uCD5C\uC6B0\uC120": "bg-bg-purple text-wedly-purple-ink",
+  "\uB192\uC74C": "bg-bg-red text-wedly-red-ink",
+  "\uBCF4\uD1B5": "bg-bg-yellow text-wedly-t1",
+  "\uB0AE\uC74C": "bg-bg-green text-wedly-green-ink",
 };
 
 const STATUS_BADGE: Record<string, string> = {
   "시작 전": "bg-bg-gray text-wedly-muted",
   "대기중": "bg-bg-gray text-wedly-muted",
-  "진행 중": "bg-bg-blue text-wedly-accent",
-  "완료": "bg-bg-green text-wedly-green",
+  "진행 중": "bg-bg-blue text-wedly-accent-ink",
+  "완료": "bg-bg-green text-wedly-green-ink",
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  "신규 기능": "bg-bg-blue text-wedly-accent",
-  "기능 개선": "bg-bg-yellow text-wedly-gold",
-  "버그 수정": "bg-bg-red text-wedly-red",
-  "UI·UX": "bg-bg-purple text-wedly-purple",
-  "데이터": "bg-bg-green text-wedly-green",
+  "신규 기능": "bg-bg-blue text-wedly-accent-ink",
+  "기능 개선": "bg-bg-yellow text-wedly-t1",
+  "버그 수정": "bg-bg-red text-wedly-red-ink",
+  "UI·UX": "bg-bg-purple text-wedly-purple-ink",
+  "데이터": "bg-bg-green text-wedly-green-ink",
   "기타": "bg-bg-gray text-wedly-muted",
 };
 
@@ -289,7 +289,7 @@ function DevRequestContent() {
           </div>
 
           {submitResult && (
-            <div className={`px-3 py-2 rounded-lg text-[12px] font-medium mb-3 flex items-center justify-between ${submitResult.includes("\uC644\uB8CC") ? "bg-bg-green text-wedly-green" : "bg-bg-red text-wedly-red"}`}>
+            <div className={`px-3 py-2 rounded-lg text-[12px] font-medium mb-3 flex items-center justify-between ${submitResult.includes("\uC644\uB8CC") ? "bg-bg-green text-wedly-green-ink" : "bg-bg-red text-wedly-red-ink"}`}>
               <span>{submitResult}</span>
               {!submitResult.includes("\uC644\uB8CC") && (
                 <button onClick={() => setSubmitResult(null)} className="ml-2 text-[11px] underline opacity-70 hover:opacity-100">닫기</button>
@@ -312,7 +312,7 @@ function DevRequestContent() {
                     <span className="text-[12px] font-medium text-wedly-navy">요청 내용 입력</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-bg-green text-wedly-green">{appLabel}</span>
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-bg-green text-wedly-green-ink">{appLabel}</span>
                     {paramPage && <span className="text-[11px] text-wedly-muted">{paramPage}</span>}
                     {requester && <span className="text-[11px] text-wedly-muted ml-auto">요청자: {requester}</span>}
                   </div>
@@ -522,7 +522,7 @@ function DevRequestContent() {
                             </div>
                           </td>
                           <td className="px-3 py-2.5 text-[11px] text-center">
-                            {r.app && <span className="font-medium px-1.5 py-0.5 rounded bg-bg-blue text-wedly-accent">{r.app.replace("wedly-", "")}</span>}
+                            {r.app && <span className="font-medium px-1.5 py-0.5 rounded bg-bg-blue text-wedly-accent-ink">{r.app.replace("wedly-", "")}</span>}
                           </td>
                           <td className="px-3 py-2.5 text-[11px] text-wedly-t2 text-center">{r.requester}</td>
                           <td className="px-3 py-2.5 text-center">
@@ -603,7 +603,7 @@ function DevRequestContent() {
                         <h3 className="text-[14px] font-semibold text-wedly-navy leading-snug line-clamp-2">{r.title}</h3>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-2" onClick={(e) => e.stopPropagation()}>
-                        {r.app && <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-bg-blue text-wedly-accent">{r.app.replace("wedly-", "")}</span>}
+                        {r.app && <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-bg-blue text-wedly-accent-ink">{r.app.replace("wedly-", "")}</span>}
                         <InlineSelect value={r.category} options={CATEGORY_OPTIONS} colors={CATEGORY_COLORS} onChange={(v) => handleUpdate(r.id, "category", v)} />
                         <InlineSelect value={r.priority} options={PRIORITY_OPTIONS} colors={PRIORITY_COLORS} onChange={(v) => handleUpdate(r.id, "priority", v)} />
                       </div>

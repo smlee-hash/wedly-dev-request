@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { LEGACY_BACKGROUND_COLORS, WEDLY_COLORS, WEDLY_FONT_SANS } from "./wedly-design-tokens";
 
 const config: Config = {
   content: [
@@ -9,26 +10,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        "wedly-navy": "#0A2244",
-        "wedly-accent": "#006AFF",
-        "wedly-green": "#2B8A3E",
-        "wedly-orange": "#E8590C",
-        "wedly-red": "#E03131",
-        "wedly-gold": "#F59F00",
-        "wedly-purple": "#7048E8",
-        "wedly-muted": "#868E96",
-        "wedly-t1": "#1A1A1A",
-        "wedly-t2": "#495057",
-        "wedly-bd": "#DEE2E6",
-        "bg-blue": "#E7F0FF",
-        "bg-green": "#EBFBEE",
-        "bg-red": "#FFF0F0",
-        "bg-yellow": "#FFF9DB",
-        "bg-purple": "#F3F0FF",
-        "bg-gray": "#F8F9FA",
+        ...WEDLY_COLORS,
+        ...LEGACY_BACKGROUND_COLORS,
       },
       fontFamily: {
-        sans: ['"Noto Sans KR"', "sans-serif"],
+        sans: WEDLY_FONT_SANS,
       },
       letterSpacing: {
         wedly: "-0.02em",

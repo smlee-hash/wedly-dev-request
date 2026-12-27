@@ -1,0 +1,14 @@
+id	source	quote	layer	device	note
+D01	AGENTS.md	의 정본은 전역 `wedly-design-system` 스킬이다	2	lib/design-foundation.test.mjs	색 이름 38종이 한 파일에 있고 옛 이름이 그 값을 가리키는지 본다 — 값이 정본 tokens.json 과 같은지는 이 시험이 보지 못한다
+D02	AGENTS.md	「위들리 적용판」을 고정 입구로만 가져온다	글뿐		빈 곳 — 이 앱은 아직 고정 입구를 연결하지 않았다. 연결하는 작업에서 @wedly/ui-shared/design/app-gate 의 assertDesignAppGate 를 빌드에 함께 건다
+D03	AGENTS.md	감싸개: 루트 레이아웃	글뿐		빈 곳 — 이 앱은 아직 고정 입구를 연결하지 않았다. 연결하는 작업에서 @wedly/ui-shared/design/app-gate 의 assertDesignAppGate 를 빌드에 함께 건다
+D04	AGENTS.md	스타일: 전역 CSS 맨 위	글뿐		빈 곳 — 이 앱은 아직 고정 입구를 연결하지 않았다. 연결하는 작업에서 @wedly/ui-shared/design/app-gate 의 assertDesignAppGate 를 빌드에 함께 건다
+D05	AGENTS.md	표식: `<html data-wedly-design	글뿐		빈 곳 — 이 앱은 아직 고정 입구를 연결하지 않았다. 연결하는 작업에서 @wedly/ui-shared/design/app-gate 의 assertDesignAppGate 를 빌드에 함께 건다
+D06	AGENTS.md	부품: `@wedly/ui-shared/design/<역할>`	글뿐		빈 곳 — 이 앱은 아직 고정 입구를 연결하지 않았다. 연결하는 작업에서 @wedly/ui-shared/design/app-gate 의 assertDesignAppGate 를 빌드에 함께 건다
+D07	AGENTS.md	는 직접 가져오지 않는다. 유료(Pro) 원본은	2	package.json 의 @wedly/eslint-plugin 규칙 @wedly/no-shared-deep-import ; lib/lint-shared-probe.test.mjs	빌드가 린트를 먼저 돌린다 — 유료 원본을 다른 저장소로 옮겼는지는 사람이 본다
+D08	AGENTS.md	**이 앱의 상태:**	2	lib/design-foundation.test.mjs	글꼴·색 이름·안내문이 빠지면 빌드가 멈춘다 — v4 로 옮길 때 고정 입구를 연결했는지는 보지 않는다
+D09	AGENTS.md	**글꼴:** 영문·숫자 Inter	2	lib/design-foundation.test.mjs	Inter·Pretendard 연결과 app 폴더의 바깥 글꼴 주소를 본다
+D10	AGENTS.md	**raw Tailwind 컬러 스케일(	글뿐		빈 곳 — 안내문의 grep 을 사람이 돌린다. 기본 색 이름을 막는 린트 규칙이 아직 없다
+D11	AGENTS.md	**카드·깊이 표준 v2	글뿐		판단 필요 — 카드의 층과 깊이는 화면을 보고 정한다
+D12	AGENTS.md	**상태 박스**: 성공	2	lib/design-foundation.test.mjs	같은 줄에 적힌 연한 바탕과 글자색만 본다 — 부모 칸·투명도 바탕은 보지 못한다
+D13	AGENTS.md	`wedly-ui-hierarchy` 스킬(위계·구조 절차)을 함께 적용한다	글뿐		판단 필요 — 화면의 위계는 사람이 본다

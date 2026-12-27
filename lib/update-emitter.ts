@@ -1,6 +1,6 @@
 import { EventEmitter } from "events";
 
-const globalForEmitter = globalThis as unknown as { updateEmitter?: EventEmitter };
+const globalForEmitter = globalThis as typeof globalThis & { updateEmitter?: EventEmitter };
 
 if (!globalForEmitter.updateEmitter) {
   globalForEmitter.updateEmitter = new EventEmitter();
