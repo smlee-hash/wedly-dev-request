@@ -12,3 +12,6 @@ D10	AGENTS.md	**raw Tailwind 컬러 스케일(	글뿐		빈 곳 — 안내문의 
 D11	AGENTS.md	**카드·깊이 표준 v2	글뿐		판단 필요 — 카드의 층과 깊이는 화면을 보고 정한다
 D12	AGENTS.md	**상태 박스**: 성공	2	lib/design-foundation.test.mjs	같은 줄에 적힌 연한 바탕과 글자색만 본다 — 부모 칸·투명도 바탕은 보지 못한다
 D13	AGENTS.md	`wedly-ui-hierarchy` 스킬(위계·구조 절차)을 함께 적용한다	글뿐		판단 필요 — 화면의 위계는 사람이 본다
+D14	AGENTS.md	통로는 모두 맨 앞에서 `requireLogin(req)`	2	lib/require-login.test.mjs	폴더를 훑어 모든 통로가 로그인 확인으로 시작하는지 보고, 앱 이름·요청자를 바꿔 보내도 무시하는지 본다
+D15	AGENTS.md	대신 `loginFetch`	2	lib/parent-ticket.test.mjs	화면 파일이 dev-request 통로를 fetch 로 바로 부르지 않는지 본다
+D16	AGENTS.md	표를 주는 앱을 늘리려면	글뿐		판단 필요 — 새 앱을 붙일 때 배포 순서는 사람이 정한다. 표에 없는 앱의 표는 lib/require-login.test.mjs 가 막히는지 본다

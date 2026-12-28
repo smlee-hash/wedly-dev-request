@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAllowedUploadFile } from "@/lib/upload-allow";
+import { requireLogin } from "@/lib/require-login";
+
+export const dynamic = "force-dynamic";
 
 const MAX_FILES = 5;
 const MAX_SIZE = 10 * 1024 * 1024; // 10MB per file (폰 사진 여유 — 예전 5MB는 카메라 사진이 자주 초과해 조용히 버려졌음)
 
 export async function POST(req: Request) {
+  const login = await requireLogin(req);
+  if (login instanceof NextResponse) return login;
   try {
     const formData = await req.formData();
     const files = formData.getAll("images") as File[];

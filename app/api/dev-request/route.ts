@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resolvePublicBaseUrl, isInternalHost, imageExtForMime } from "@/lib/public-base-url";
+import { requireLogin } from "@/lib/require-login";
+
+export const dynamic = "force-dynamic";
 
 const NOTION_TOKEN = process.env.NOTION_TOKEN;
 const NOTION_API = "https://api.notion.com/v1";
@@ -52,27 +55,44 @@ async function ensureDatabaseProperties() {
   } catch { /* ignore */ }
 }
 
-// GET: 요청 목록 조회 (?app=xxx 로 필터링)
+const PAGE_ID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+const plainId = (id: unknown) => String(id ?? "").replace(/-/g, "").toLowerCase();
+
+/** 이 게시판에 있는, 로그인한 앱의 요청인지. 번호만 알면 남의 앱 요청이나 다른 노션 글까지 고칠 수 있어 먼저 확인한다. */
+async function isOwnRequest(id: unknown, app: string): Promise<boolean> {
+  if (typeof id !== "string" || !PAGE_ID.test(id)) return false;
+  const res = await fetch(`${NOTION_API}/pages/${id}`, {
+    headers: { Authorization: `Bearer ${NOTION_TOKEN}`, "Notion-Version": "2022-06-28" },
+    cache: "no-store",
+  });
+  if (res.status === 404) return false;
+  if (!res.ok) throw new Error(`노션 글을 확인하지 못했습니다 (HTTP ${res.status})`);
+  const page = await res.json();
+  return plainId(page.parent?.database_id) === plainId(DATABASE_ID) && page.properties?.["앱"]?.select?.name === app;
+}
+const notFound = () =>
+  NextResponse.json({ success: false, error: "요청을 찾을 수 없어요. 목록을 새로고침해 주세요." }, { status: 404 });
+
+// GET: 로그인한 앱의 요청 목록 조회 (?page=xxx 로 필터링)
 export async function GET(req: Request) {
+  const login = await requireLogin(req);
+  if (login instanceof NextResponse) return login;
   if (!NOTION_TOKEN) {
     return NextResponse.json({ success: false, error: "NOTION_TOKEN 미설정" }, { status: 500 });
   }
 
   const { searchParams } = new URL(req.url);
-  const appFilter = searchParams.get("app");
   const pageFilter = searchParams.get("page");
 
   try {
-    const conditions: Record<string, unknown>[] = [];
-    if (appFilter) conditions.push({ property: "앱", select: { equals: appFilter } });
+    const conditions: Record<string, unknown>[] = [{ property: "앱", select: { equals: login.app } }];
     if (pageFilter) conditions.push({ property: "세부 페이지", rich_text: { equals: pageFilter } });
 
     const body: Record<string, unknown> = {
+      filter: conditions.length === 1 ? conditions[0] : { and: conditions },
       sorts: [{ property: "요청일시", direction: "descending" }],
       page_size: 50,
     };
-    if (conditions.length === 1) body.filter = conditions[0];
-    else if (conditions.length > 1) body.filter = { and: conditions };
 
     const res = await fetch(`${NOTION_API}/databases/${DATABASE_ID}/query`, {
       method: "POST",
@@ -146,17 +166,20 @@ export async function GET(req: Request) {
 
 // POST: 새 요청 등록
 export async function POST(req: Request) {
+  const login = await requireLogin(req);
+  if (login instanceof NextResponse) return login;
   if (!NOTION_TOKEN) {
     return NextResponse.json({ success: false, error: "NOTION_TOKEN 미설정" }, { status: 500 });
   }
 
-  const { title, content, priority, category, app, page, imageIds, fileIds, requester, sourceUrl } = await req.json();
+  const { title, content, priority, category, page, imageIds, fileIds, sourceUrl } = await req.json();
 
   if (!title || !content) {
     return NextResponse.json({ success: false, error: "제목과 내용은 필수입니다" }, { status: 400 });
   }
 
-  const requesterName = requester || "";
+  // 앱과 요청자는 화면이 보낸 값이 아니라 로그인에서 확인한 값으로 적는다.
+  const { app, name: requesterName } = login;
   // 노션에 박는 이미지/파일 주소의 공개 베이스 URL — 절대 localhost(내부주소)가 들어가면 안 된다(NO.48).
   // 예전엔 req.url 호스트(Railway 내부 localhost:8080)가 박혀 노션에서 이미지가 깨졌다.
   // RAILWAY_PUBLIC_DOMAIN(헤더 무관·항상 정확)을 우선 신뢰하고 모든 후보에서 내부주소는 건너뛴다(헬퍼 단위테스트로 보장).
@@ -191,16 +214,16 @@ export async function POST(req: Request) {
     const lastNo = (queryData.results?.[0]?.properties?.NO?.number as number) || 0;
     const newNo = lastNo + 1;
 
-    const formattedContent = `${content}\n\n---\n요청자: ${requesterName || "알 수 없음"}`;
+    const formattedContent = `${content}\n\n---\n요청자: ${requesterName}`;
 
     const properties: Record<string, unknown> = {
       "페이지": { title: [{ text: { content: title } }] },
       "우선 순위": { select: { name: priority || "보통" } },
       "카테고리": { select: { name: category || "기타" } },
       "NO": { number: newNo },
-      "요청자": { rich_text: [{ text: { content: requesterName || "알 수 없음" } }] },
+      "요청자": { rich_text: [{ text: { content: requesterName } }] },
+      "앱": { select: { name: app } },
     };
-    if (app) properties["앱"] = { select: { name: app } };
     if (page) properties["세부 페이지"] = { rich_text: [{ text: { content: page } }] };
     if (sourceUrl) properties["요청 페이지"] = { url: sourceUrl };
 
@@ -279,6 +302,8 @@ export async function POST(req: Request) {
 
 // PATCH: 요청 필드 수정 (카테고리, 우선순위, 상태)
 export async function PATCH(req: Request) {
+  const login = await requireLogin(req);
+  if (login instanceof NextResponse) return login;
   if (!NOTION_TOKEN) {
     return NextResponse.json({ success: false, error: "NOTION_TOKEN 미설정" }, { status: 500 });
   }
@@ -298,6 +323,7 @@ export async function PATCH(req: Request) {
   }
 
   try {
+    if (!(await isOwnRequest(id, login.app))) return notFound();
     const res = await fetch(`${NOTION_API}/pages/${id}`, {
       method: "PATCH",
       headers: {
@@ -321,6 +347,8 @@ export async function PATCH(req: Request) {
 
 // DELETE: 요청 삭제
 export async function DELETE(req: Request) {
+  const login = await requireLogin(req);
+  if (login instanceof NextResponse) return login;
   if (!NOTION_TOKEN) {
     return NextResponse.json({ success: false, error: "NOTION_TOKEN 미설정" }, { status: 500 });
   }
@@ -331,6 +359,7 @@ export async function DELETE(req: Request) {
   }
 
   try {
+    if (!(await isOwnRequest(id, login.app))) return notFound();
     const res = await fetch(`${NOTION_API}/pages/${id}`, {
       method: "PATCH",
       headers: {
