@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { requireLogin } from "@/lib/require-login";
+
+export const dynamic = "force-dynamic";
 
 // 마크다운 강조 별표(**, ***) 제거 — 단일 *는 보존(예: "3 * 4")
 function stripBoldMarkers(s: string): string {
@@ -8,6 +11,8 @@ function stripBoldMarkers(s: string): string {
 
 // POST: 사용자 입력을 개발 요청서 형태로 구조화
 export async function POST(req: Request) {
+  const login = await requireLogin(req);
+  if (login instanceof NextResponse) return login;
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ success: false, error: "ANTHROPIC_API_KEY 미설정" }, { status: 500 });

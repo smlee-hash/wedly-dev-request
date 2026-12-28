@@ -22,3 +22,9 @@ grep -rnE "(bg|text|border|from|to)-(green|amber|red|sky|blue|indigo|violet|pink
 - **상태 박스**: 성공 `bg-wedly-bg-green`+`text-wedly-green-ink`+`border-wedly-bd-green` · 경고 `bg-wedly-bg-yellow`+`text-wedly-t1` · 에러 `bg-wedly-bg-red`+`text-wedly-red-ink`+`border-wedly-bd-red`. 연한 바탕 위 글자는 `-ink` 색을 쓴다(노랑 바탕만 `t1`).
 - 화면을 만들거나 고칠 때는 `wedly-ui-hierarchy` 스킬(위계·구조 절차)을 함께 적용한다.
 <!-- END:wedly-design-core -->
+
+## 로그인 확인 (2026-12-28)
+
+- **`app/api/dev-request` 아래 통로는 모두 맨 앞에서 `requireLogin(req)` 를 부른다.** 앱 이름과 요청자는 화면이 보낸 값이 아니라 `requireLogin` 이 돌려준 값을 쓴다.
+- 화면에서 이 통로를 부를 때는 `fetch` 대신 `loginFetch`(`lib/parent-ticket.ts`)를 쓴다.
+- 표를 주는 앱을 늘리려면 그 앱에 표 통로를 먼저 배포하고 `lib/parent-apps.ts` 에 주소를 한 줄 더한다. 흐름은 `docs/superpowers/specs/2026-12-28-dev-request-login-design.md`.

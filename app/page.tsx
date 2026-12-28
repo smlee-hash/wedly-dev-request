@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import UpdatePopup from "./components/UpdatePopup";
 import { isAllowedUploadFile, UPLOAD_ACCEPT_ATTR, UPLOAD_HINT_TEXT } from "@/lib/upload-allow";
 import { listenForRequester } from "@/lib/parent-requester";
+import { loginFetch } from "@/lib/parent-ticket";
 
 type DevRequest = {
   id: string;
@@ -48,6 +49,9 @@ const CATEGORY_OPTIONS = ["신규 기능", "기능 개선", "버그 수정", "UI
 const PRIORITY_OPTIONS = ["최우선", "높음", "보통", "낮음"];
 const STATUS_OPTIONS = ["시작 전", "대기중", "진행 중", "완료"];
 
+const LOAD_FAILED = "요청 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+const SAVE_FAILED = "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+
 type FormStep = "input" | "structuring" | "review";
 
 // URL params를 읽는 내부 컴포넌트
@@ -66,6 +70,7 @@ function DevRequestContent() {
 
   const [requests, setRequests] = useState<DevRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -106,7 +111,7 @@ function DevRequestContent() {
     if (attachedFiles.length === 0) return { files: [], skipped: [] };
     const formData = new FormData();
     for (const { file } of attachedFiles) formData.append("images", file);
-    const res = await fetch("/api/dev-request/upload", { method: "POST", body: formData });
+    const res = await loginFetch("/api/dev-request/upload", { method: "POST", body: formData });
     const json = await res.json();
     // 서버가 정직하게 판정 — 하나도 못 올렸으면 success:false + 사유. 일부만 제외되면 skipped 동반.
     if (!json.success) throw new Error(json.error || "파일 업로드에 실패했어요.");
@@ -114,18 +119,16 @@ function DevRequestContent() {
   };
 
   const fetchRequests = useCallback(async () => {
+    let failed = "";
     try {
-      const params = new URLSearchParams();
-      if (paramApp) params.set("app", paramApp);
-      if (paramPage) params.set("page", paramPage);
-      const qs = params.toString();
-      const url = qs ? `/api/dev-request?${qs}` : "/api/dev-request";
-      const res = await fetch(url);
+      const res = await loginFetch(paramPage ? `/api/dev-request?${new URLSearchParams({ page: paramPage })}` : "/api/dev-request");
       const json = await res.json();
       if (json.success) setRequests(json.data || []);
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
-  }, [paramApp, paramPage]);
+      else failed = json.error || LOAD_FAILED;
+    } catch { failed = LOAD_FAILED; }
+    setLoadError(failed || null);
+    setLoading(false);
+  }, [paramPage]);
 
   useEffect(() => { fetchRequests(); }, [fetchRequests]);
 
@@ -137,7 +140,7 @@ function DevRequestContent() {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 60000);
-      const res = await fetch("/api/dev-request/structure", {
+      const res = await loginFetch("/api/dev-request/structure", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: rawContent.trim() }),
@@ -197,7 +200,7 @@ function DevRequestContent() {
           return;
         }
       }
-      const res = await fetch("/api/dev-request", {
+      const res = await loginFetch("/api/dev-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -205,11 +208,9 @@ function DevRequestContent() {
           content: structuredContent,
           priority,
           category,
-          app: paramApp || "general",
           page: paramPage || "",
           imageIds: uploadedFiles.filter((f) => f.mimeType.startsWith("image/")).map((f) => f.id),
           fileIds: uploadedFiles.filter((f) => !f.mimeType.startsWith("image/")).map((f) => ({ id: f.id, name: f.name })),
-          requester,
           sourceUrl: paramSourceUrl || "",
         }),
       });
@@ -235,14 +236,15 @@ function DevRequestContent() {
 
   const handleDelete = async (id: string) => {
     try {
-      const res = await fetch("/api/dev-request", {
+      const res = await loginFetch("/api/dev-request", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
       const json = await res.json();
       if (json.success) setRequests((prev) => prev.filter((r) => r.id !== id));
-    } catch { /* ignore */ }
+      else setSubmitResult(json.error || SAVE_FAILED);
+    } catch { setSubmitResult(SAVE_FAILED); }
   };
 
   const resetForm = () => {
@@ -255,7 +257,7 @@ function DevRequestContent() {
 
   const handleUpdate = async (id: string, field: string, value: string) => {
     try {
-      const res = await fetch("/api/dev-request", {
+      const res = await loginFetch("/api/dev-request", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, [field]: value }),
@@ -263,8 +265,10 @@ function DevRequestContent() {
       const json = await res.json();
       if (json.success) {
         setRequests((prev) => prev.map((r) => r.id === id ? { ...r, [field]: value } : r));
+      } else {
+        setSubmitResult(json.error || SAVE_FAILED);
       }
-    } catch { /* ignore */ }
+    } catch { setSubmitResult(SAVE_FAILED); }
   };
 
   const appLabel = paramApp || "general";
@@ -485,6 +489,11 @@ function DevRequestContent() {
           {loading ? (
             <div className="py-10 flex items-center justify-center">
               <div className="w-6 h-6 border-2 border-wedly-accent border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : loadError ? (
+            <div className="px-3 py-2 rounded-lg text-[12px] font-medium flex items-center justify-between bg-bg-red text-wedly-red-ink">
+              <span>{loadError}</span>
+              <button onClick={() => { setLoading(true); fetchRequests(); }} className="ml-2 shrink-0 text-[11px] underline opacity-70 hover:opacity-100">다시 시도</button>
             </div>
           ) : requests.length === 0 ? (
             <p className="py-10 text-center text-[13px] text-wedly-muted">등록된 요청이 없습니다</p>
